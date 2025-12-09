@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>四季谿山1209</title>
+    
+    <script>
+        const SEASONS_DATA = {
+            spring: {
+                music: 'music_spring.mp3', 
+                sfx: 'sfx_bird.mp3', 
+                narration: 'narration_spring.mp3', 
+                poem_img: 'images/poem_spring.png'
+            },
+            summer: {
+                music: 'music_summer.mp3', 
+                sfx: 'sfx_cicada.mp3', 
+                narration: 'narration_summer.mp3',
+                poem_img: 'images/poem_summer.png'
+            },
+            autumn: {
+                music: 'music_autumn.mp3', 
+                sfx: 'sfx_wind.mp3', 
+                narration: 'narration_autumn.mp3',
+                poem_img: 'images/poem_autumn.png'
+            },
+            winter: {
+                music: 'music_winter.mp3', 
+                sfx: 'sfx_strong_wind.mp3', 
+                narration: 'narration_winter.mp3',
+                poem_img: 'images/poem_winter.png'
+            }
+        };
+    </script>
+
+    <style>
+        body {
+            background-color: #000;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* 標題畫面容器 */
+        #title-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 100;
+            opacity: 1;
+            transition: opacity 1s ease-in-out;
+            
+            background-image: url('images/title_background.jpg'); 
+            background-size: cover; 
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* 標題字體設定為標楷體 */
+        #title-text {
+            font-size: 48px;
+            font-weight: bold;
+            font-family: 'DFKai-SB', 'BiauKai', Kai, serif; 
+            opacity: 0;
+            transition: opacity 2s;
+            text-shadow: 0 0 8px rgba(0, 0, 0, 0.8), 0 0 2px rgba(0, 0, 0, 0.8); 
+        }
+
+        /* 副標題字體設定為標楷體 */
+        #subtitle-text {
+            margin-top: 10px;
+            font-size: 20px;
+            font-family: 'DFKai-SB', 'BiauKai', Kai, serif; 
+            opacity: 0;
+            transition: opacity 2s 1s;
+            text-shadow: 0 0 8px rgba(0, 0, 0, 0.8), 0 0 2px rgba(0, 0, 0, 0.8); 
+        }
+
+        /* App 容器 - 直式模擬 */
+        #app-container {
+            width: 100%;
+            max-width: 450px; 
+            height: 100vh;
+            display: flex;
+            flex-direction: column; 
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+            background-color: #000; 
+            overflow: hidden; 
+            opacity: 0;
+            transition: opacity 1s;
+            position: relative; 
+        }
+
+        /* 圖片顯示容器 */
+        #img-display {
+            flex-grow: 1; 
+            width: 100%;
+            height: 100%; 
+            position: relative; 
+            background-color: #000; 
+            padding: 0; 
+            background-image: url('images/original.png');
+            background-size: contain; 
+            background-position: center;
+            background-repeat: no-repeat;
+            opacity: 1; 
+            transition: opacity 0.5s ease-in-out;
+        }
+        
+        /* 詩詞顯示區容器 */
+        #poem-display {
+            position: absolute;
+            top: 30%; 
+            left: 50%; 
+            transform: translate(-50%, 0); 
+            padding: 0;
+            background-color: transparent; 
+            opacity: 0;
+            transition: opacity 1s;
+            z-index: 50;
+        }
+        
+        /* 詩詞圖片的樣式 - 縮小 2/3 */
+        #poem-image {
+            max-height: 80vh; 
+            max-width: 100%;
+            object-fit: contain;
+            display: block; 
+            
+            transform: scale(1.15); 
+            transform-origin: center center; 
+            
+            image-rendering: crisp-edges;
+        }
+
+        /* 按鈕容器 - 浮動在底部 */
+        #button-container {
+            position: absolute; 
+            bottom: 25px; 
+            left: 0;
+            
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 15px 0 0 0; 
+            
+            background-color: transparent; 
+            z-index: 60; 
+        }
+
+        /* 按鈕樣式 - 圖片按鈕 */
+        .season-button {
+            width: 65px; 
+            height: 65px;
+            padding: 0; 
+            border: none;
+            border-radius: 50%; 
+            cursor: pointer;
+            
+            background-color: rgba(255, 255, 255, 0.85); 
+            background-size: 80%; 
+            background-position: center;
+            background-repeat: no-repeat;
+            
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.4); 
+            transition: background-color 0.2s, transform 0.1s;
+            
+            color: transparent !important; 
+            font-size: 0; 
+        }
+
+        /* 設置每個季節按鈕的圖片路徑 */
+        .spring-btn { background-image: url('images/btn_spring.png'); }
+        .summer-btn { background-image: url('images/btn_summer.png'); }
+        .autumn-btn { background-image: url('images/btn_autumn.png'); }
+        .winter-btn { background-image: url('images/btn_winter.png'); }
+
+        /* 選中狀態 */
+        .season-button.active {
+            background-color: #3cb371; 
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop></audio>
+    <audio id="sfx-sound"></audio>
+    <audio id="narration-sound"></audio>
+
+    <div id="app-container">
+        
+        <div id="title-screen">
+            <div id="title-text">四季谿山</div>
+            <div id="subtitle-text">點擊螢幕進入</div>
+        </div>
+        
+        <div id="img-display">
+            <div id="poem-display">
+                <img id="poem-image" src="" alt="詩詞內容">
+            </div> 
+            
+            <div id="button-container">
+                <button class="season-button spring-btn" data-season="spring" data-src="images/spring.png">🌸 春</button>
+                <button class="season-button summer-btn" data-season="summer" data-src="images/summer.png">☀️ 夏</button>
+                <button class="season-button autumn-btn" data-season="autumn" data-src="images/autumn.png">🍂 秋</button>
+                <button class="season-button winter-btn" data-season="winter" data-src="images/winter.png">❄️ 冬</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const titleScreen = document.getElementById('title-screen');
+        const titleText = document.getElementById('title-text');
+        const subtitleText = document.getElementById('subtitle-text');
+        const appContainer = document.getElementById('app-container');
+        const imgDisplay = document.getElementById('img-display'); 
+        const poemDisplay = document.getElementById('poem-display');
+        const buttons = document.querySelectorAll('.season-button');
+
+        const poemImage = document.getElementById('poem-image'); 
+        
+        const bgMusic = document.getElementById('bg-music');
+        const sfxSound = document.getElementById('sfx-sound');
+        const narrationSound = document.getElementById('narration-sound');
+        
+        let isAppActive = false;
+        
+        // ********************************************
+        // 新增淡出函式 (保持不變)
+        // ********************************************
+        const FADE_DURATION = 500; 
+        let fadeIntervals = [];
+
+        function fadeOutAndStop(audioElement) {
+            if (audioElement.paused || audioElement.volume === 0) return;
+
+            const initialVolume = audioElement.volume;
+            const steps = 20;
+            const stepDuration = FADE_DURATION / steps;
+            
+            fadeIntervals.forEach(clearInterval);
+            fadeIntervals = [];
+
+            const fadeInterval = setInterval(() => {
+                audioElement.volume -= initialVolume / steps;
+
+                if (audioElement.volume <= 0.01) {
+                    audioElement.pause();
+                    audioElement.volume = initialVolume; 
+                    clearInterval(fadeInterval);
+                    fadeIntervals = fadeIntervals.filter(id => id !== fadeInterval); 
+                }
+            }, stepDuration);
+            
+            fadeIntervals.push(fadeInterval);
+        }
+
+        // --- A. 標題畫面邏輯 ---
+        
+        setTimeout(() => {
+            titleText.style.opacity = 1;
+            subtitleText.style.opacity = 1;
+        }, 100);
+
+        titleScreen.addEventListener('click', () => {
+            if (isAppActive) return;
+
+            titleScreen.style.opacity = 0;
+            
+            setTimeout(() => {
+                titleScreen.style.display = 'none';
+                isAppActive = true;
+                if (buttons.length > 0) {
+                    buttons[0].click();
+                }
+            }, 1000); 
+        });
+        
+        // --- B. 核心切換邏輯 ---
+
+        function switchSeason(event) {
+            if (!isAppActive) return;
+
+            const button = event.currentTarget;
+            const newImageSource = button.dataset.src;
+            const seasonKey = button.dataset.season;
+            const data = SEASONS_DATA[seasonKey];
+            
+            // 1. 停止所有媒體 (使用淡出函式)
+            fadeOutAndStop(bgMusic);
+            fadeOutAndStop(sfxSound);
+            fadeOutAndStop(narrationSound);
+            
+            poemDisplay.style.opacity = 0; 
+
+            // 2. 切換圖片
+            imgDisplay.style.opacity = 0;
+            
+            setTimeout(() => {
+                imgDisplay.style.backgroundImage = `url('${newImageSource}')`;
+                imgDisplay.style.opacity = 1;
+
+                // 3. 處理媒體播放
+                playMedia(data, seasonKey); // 傳遞 seasonKey 
+                
+                // 4. 顯示詩詞
+                displayPoem(data);
+                
+            }, 500); 
+
+            // 5. 處理按鈕選中狀態
+            buttons.forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+        }
+
+        // ********************************************
+        // 關鍵修改：檢查並設定音樂起始時間
+        // ********************************************
+        function playMedia(data, seasonKey) {
+            
+            // 僅對 'spring' 和 'summer' 設定 15 秒起始時間
+            const bgMusicStartTime = (seasonKey === 'spring' || seasonKey === 'summer') ? 15 : 0; 
+            
+            // 音效和旁白起始時間保持 0 秒
+            const sfxNarrationStartTime = 0; 
+
+            // 播放前，確保音量為 1
+            bgMusic.volume = 1; 
+            sfxSound.volume = 1;
+            narrationSound.volume = 1;
+
+            // 背景音樂
+            bgMusic.src = data.music; 
+            bgMusic.currentTime = bgMusicStartTime; // 設定春/夏音樂起始時間
+            bgMusic.play().catch(e => console.log("無法播放背景音樂:", e)); 
+            
+            // 音效 (從 0 秒開始)
+            sfxSound.src = data.sfx;
+            sfxSound.currentTime = sfxNarrationStartTime; 
+            sfxSound.play().catch(e => console.log("無法播放音效:", e)); 
+            
+             // 旁白唸詩 (從 0 秒開始)
+            narrationSound.src = data.narration;
+            narrationSound.currentTime = sfxNarrationStartTime; 
+            narrationSound.play().catch(e => console.log("無法播放旁白:", e));
+        }
+        // ********************************************
+
+        function displayPoem(data) {
+            const poemImageSource = data.poem_img;
+
+            // 延遲顯示詩詞
+            setTimeout(() => {
+                poemImage.src = poemImageSource;
+                poemDisplay.style.opacity = 1; 
+            }, 2000); 
+        }
+
+        // 3. 為每個按鈕添加事件監聽器
+        buttons.forEach(button => {
+            button.addEventListener('click', switchSeason);
+        });
+
+        // 首次載入時，將圖片設定為原圖 (標題-1)
+        imgDisplay.style.backgroundImage = 'url("images/original.png")';
+        appContainer.style.opacity = 1; 
+    </script>
+
+</body>
+</html>
